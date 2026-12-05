@@ -17,4 +17,4 @@ Resume/JD matching + ATS scoring + AI tailoring. Pure-Python matching and export
     copy .env.example .env      # first time only: add GEMINI_API_KEY for AI tailoring
     python app.py
 
-Open http://127.0.0.1:5000
+Open https://job-app-assistant-xz9h.onrender.com
