@@ -1,0 +1,13 @@
+# secrets - never upload
+.env
+
+# virtual environment and Python cache
+venv/
+__pycache__/
+*.pyc
+
+# editor / system files
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

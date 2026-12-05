@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Application Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0a10; --surface: rgba(24,21,34,.72); --surface-2: #120f1b; --border: #2c2640;
+    --text: #efe9f7; --muted: #a59cba; --accent: #c3a6f5; --accent-ink: #2a1d4a;
+    --good: #a8e6c6; --bad: #ffb3c8;
+    --good-bg: rgba(159,220,189,.14); --bad-bg: rgba(255,174,196,.14); --neutral-bg: rgba(189,224,254,.12);
+    --font-body: 'Nunito', system-ui, -apple-system, Segoe UI, sans-serif;
+    --font-head: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  html, body { margin: 0; }
+  body {
+    color: var(--text); font-family: var(--font-body); line-height: 1.5;
+    -webkit-font-smoothing: antialiased; min-height: 100vh;
+    background:
+      radial-gradient(600px 420px at 0% 0%, rgba(255,200,221,.13) 0%, transparent 70%),
+      radial-gradient(650px 450px at 100% 8%, rgba(189,224,254,.11) 0%, transparent 70%),
+      radial-gradient(700px 500px at 50% 100%, rgba(195,166,245,.14) 0%, transparent 70%),
+      radial-gradient(500px 400px at 90% 70%, rgba(159,220,189,.08) 0%, transparent 70%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 16px 64px; }
+
+  /* header */
+  header.top { margin-bottom: 28px; }
+  .brand h1 {
+    font-family: var(--font-head); font-weight: 600; color: #f6f0ff;
+    font-size: clamp(22px, 3.2vw, 32px); margin: 0; letter-spacing: -.015em;
+  }
+  .sparkle { color: #f5a3c7; }
+  .sparkle.b { color: #a9c9f7; }
+  .brand p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+  /* cards & inputs */
+  .card {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 24px;
+    box-shadow: 0 14px 40px rgba(0,0,0,.45); padding: 20px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .card:hover { border-color: #3a3156; }
+  .card h3 { font-family: var(--font-head); font-weight: 600; font-size: 17px; margin: 0 0 14px; }
+  .card h3::before { content: "✿ "; color: #f5a3c7; }
+  .card:nth-of-type(even) h3::before { color: #a9c9f7; }
+  .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .field-title { font-family: var(--font-head); font-weight: 600; font-size: 16px; color: #dccdfb; }
+  textarea {
+    width: 100%; min-height: 280px; resize: vertical;
+    background: var(--surface-2); color: var(--text);
+    border: 1.5px solid var(--border); border-radius: 18px;
+    padding: 12px 14px; font: 14px/1.55 var(--font-body);
+  }
+  textarea::placeholder { color: var(--muted); }
+  textarea:focus { outline: 3px solid rgba(195,166,245,.25); border-color: var(--accent); }
+  .upload {
+    position: relative; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    font-size: 13px; font-weight: 600; color: #d8c6ff;
+    background: rgba(195,166,245,.14); padding: 5px 12px; border-radius: 999px;
+  }
+  .upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .upload:focus-within { text-decoration: underline; }
+  .file-note { font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 20px; }
+  .file-note button {
+    background: none; border: 0; color: var(--accent); cursor: pointer;
+    font: 600 13px var(--font-body); padding: 0 0 0 6px;
+  }
+
+  /* buttons */
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 20px 0 8px; }
+  .btn {
+    font: 600 15px var(--font-body); padding: 12px 20px; cursor: pointer;
+    border-radius: 999px; border: 1.5px solid transparent;
+    display: inline-flex; gap: 8px; align-items: center;
+    transition: transform .08s, opacity .2s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: linear-gradient(135deg, #ffc8dd, #c3a6f5); color: var(--accent-ink);
+    box-shadow: 0 0 26px rgba(195,166,245,.35);
+  }
+  .btn-primary:hover { filter: brightness(1.03); transform: translateY(-1px); }
+  .btn-ghost { background: rgba(255,255,255,.04); border-color: #4a3d6e; color: #dccdfb; }
+  .btn-ghost:hover { background: rgba(195,166,245,.1); }
+  .btn-sm { font-size: 13px; padding: 7px 12px; }
+  .btn:disabled { opacity: .6; cursor: progress; }
+  .hint { font-size: 13px; color: var(--muted); }
+  .spinner {
+    width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent;
+    border-radius: 50%; animation: spin .7s linear infinite; display: none;
+  }
+  .btn.busy .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error {
+    background: rgba(255,174,196,.1); color: var(--bad); border: 1px solid currentColor;
+    border-radius: 16px; padding: 10px 14px; font-size: 14px; margin-top: 12px;
+  }
+
+  /* results */
+  #results { margin-top: 28px; display: grid; gap: 16px; }
+  .score-card { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; }
+  .ring { position: relative; width: 140px; height: 140px; flex: none; }
+  .ring svg { transform: rotate(-90deg); display: block; }
+  .ring-bg { stroke: #2a2438; }
+  .ring-fg { stroke-linecap: round; transition: stroke-dashoffset .9s ease, stroke .3s; }
+  .ring-fg.good { stroke: #9fdcbd; }
+  .ring-fg.warn { stroke: #ffd98e; }
+  .ring-fg.bad  { stroke: #ffaec4; }
+  .ring .num {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-family: var(--font-head); font-size: 38px; font-weight: 700;
+  }
+  .score-text h2 { font-family: var(--font-head); font-weight: 600; font-size: 21px; margin: 2px 0 0; }
+  .bars { display: grid; gap: 12px; margin-top: 16px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .bar-head span:last-child { color: var(--text); }
+  .bar { height: 8px; background: #1e1a2b; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .bar span {
+    display: block; height: 100%; width: 0; transition: width .9s ease;
+    background: linear-gradient(90deg, #ffc8dd, #c3a6f5, #bde0fe);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .group + .group { margin-top: 16px; }
+  .group-title {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
+    color: #b8a6dc; margin-bottom: 8px; font-weight: 600;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: var(--neutral-bg); color: #c9e3ff;
+  }
+  .chip.good { background: var(--good-bg); color: var(--good); }
+  .chip.bad { background: var(--bad-bg); color: var(--bad); }
+  .empty { font-size: 13px; color: var(--muted); font-style: italic; }
+
+  .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
+  .checks li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+  .mark {
+    flex: none; width: 20px; height: 20px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 12px; font-weight: 700; margin-top: 1px;
+  }
+  .mark.ok { background: var(--good-bg); color: var(--good); }
+  .mark.no { background: var(--bad-bg); color: var(--bad); }
+
+  .tips { margin: 0; padding-left: 26px; display: grid; gap: 10px; font-size: 14px; }
+  .tips li { background: rgba(255,255,255,.03); border-radius: 14px; padding: 8px 12px; }
+  .tips li::marker { color: var(--accent); font-weight: 700; }
+
+  .ai-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .ai-head h3 { margin: 0; }
+  pre.ai {
+    white-space: pre-wrap; overflow-wrap: anywhere; margin: 0;
+    font: 14px/1.65 var(--font-body); color: var(--text);
+    background: var(--surface-2); border: 1.5px dashed #3a3156; border-radius: 18px;
+    padding: 16px; max-height: 640px; overflow: auto;
+  }
+  .note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+
+  /* job link row */
+  .url-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .url-row input {
+    flex: 1; min-width: 0; background: var(--surface-2); color: var(--text);
+    border: 1.5px solid var(--border); border-radius: 999px; padding: 9px 14px;
+    font: 14px var(--font-body);
+  }
+  .url-row input::placeholder { color: var(--muted); }
+  .url-row input:focus { outline: 3px solid rgba(195,166,245,.25); border-color: var(--accent); }
+  .mini-note { font-size: 13px; margin: -2px 0 10px; color: var(--muted); }
+  .mini-note.bad { color: var(--bad); }
+  .mini-note.good { color: var(--good); }
+
+  /* two score rings */
+  .rings { display: flex; gap: 22px; }
+  .ring-wrap { text-align: center; }
+  .ring-cap { margin-top: 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; color: #b8a6dc; }
+
+  /* tailored resume */
+  .compare { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+    background: rgba(195,166,245,.10); border: 1.5px solid #3a3156; font-size: 14px;
+  }
+  .pill b { font-family: var(--font-head); font-size: 17px; font-weight: 600; }
+  .pill .up { color: var(--good); } .pill .down { color: var(--bad); }
+  textarea.tailored { min-height: 460px; font-size: 13.5px; line-height: 1.6; }
+  .dl-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+  .gaps { margin: 6px 0 0; padding-left: 20px; font-size: 14px; display: grid; gap: 4px; }
+  .gaps li::marker { color: var(--bad); }
+
+  /* template picker */
+  .tpl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 22px 0 10px; }
+  .tpl-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+  .tpl {
+    background: rgba(255,255,255,.03); border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 8px 8px 10px; cursor: pointer; color: var(--text); text-align: left;
+    font: 600 13px var(--font-body); transition: border-color .2s, box-shadow .2s, transform .15s;
+  }
+  .tpl:hover { transform: translateY(-2px); border-color: #4a3d6e; }
+  .tpl[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(195,166,245,.22), 0 0 22px rgba(195,166,245,.25); }
+  .tpl small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+  .thumb {
+    background: #fff; aspect-ratio: 210 / 297; border-radius: 8px; padding: 9% 8%;
+    display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; overflow: hidden;
+  }
+  .thumb span { display: block; flex: none; }
+  .thumb .n { height: 6px; width: 55%; background: #222; border-radius: 2px; align-self: center; }
+  .thumb .c { height: 2px; width: 72%; background: #aaa; align-self: center; margin-bottom: 2px; }
+  .thumb .h { display: flex; align-items: center; gap: 4px; margin-top: 4px; padding-bottom: 2px; border-bottom: 1px solid #666; }
+  .thumb .h i { display: block; height: 3px; width: 34%; background: #222; }
+  .thumb .l { height: 2px; width: 94%; background: #cfcfcf; }
+  .thumb .l.s { width: 64%; }
+  .thumb .r { display: flex; justify-content: space-between; align-items: center; }
+  .thumb .r .b { height: 2px; width: 48%; background: #555; }
+  .thumb .d { height: 2px; width: 22%; background: #9a9a9a; }
+  .thumb.classic .d { display: none; }
+  .thumb.jake .n { width: 62%; height: 7px; }
+  .thumb.jake .h { border-color: #111; }
+  .thumb.modern .n, .thumb.minimal .n { align-self: flex-start; }
+  .thumb.modern .c, .thumb.minimal .c { align-self: flex-start; }
+  .thumb.modern .n { background: #1c3a6b; height: 7px; }
+  .thumb.modern .h { border-color: #1c3a6b; }
+  .thumb.modern .h i { background: #1c3a6b; }
+  .thumb.campus .h { border: 0; background: #e3e3e3; padding: 2px 3px; }
+  .thumb.executive .n { background: #731f33; }
+  .thumb.executive .h { border: 0; justify-content: center; }
+  .thumb.executive .h::before, .thumb.executive .h::after { content: ""; flex: 1; height: 1px; background: #731f33; }
+  .thumb.executive .h i { background: #731f33; width: 28%; }
+  .thumb.minimal .h { border: 0; }
+  .thumb.minimal .h i { background: #0a6b6b; width: 30%; height: 2.5px; }
+  .preview-wrap {
+    margin-top: 16px; border: 1.5px solid var(--border); border-radius: 18px; overflow: hidden;
+    background: #2a2633; height: 760px; position: relative;
+  }
+  .preview-wrap iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+  .preview-wrap .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+
+  @media (max-width: 900px) { .tpl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .inputs, .grid-2 { grid-template-columns: 1fr; }
+    textarea { min-height: 200px; }
+  }
+  @media (max-width: 560px) {
+    .score-card { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .rings { gap: 14px; }
+    .ring { width: 118px; height: 118px; }
+    .ring svg { width: 118px; height: 118px; }
+    .ring .num { font-size: 32px; }
+    .tpl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .preview-wrap { height: 520px; }
+    .score-text { width: 100%; }
+    .bar-head { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <h1><span class="sparkle">✦</span> Job Application Assistant <span class="sparkle b">✦</span></h1>
+      <p>Match your resume to a job description, then tailor it ♡</p>
+    </div>
+  </header>
+
+  <form id="form" novalidate>
+    <section class="inputs">
+      <div class="card">
+        <div class="field-head">
+          <label class="field-title" for="resume">Your resume</label>
+          <label class="upload">
+            <input type="file" id="resume_file" accept=".pdf,.docx,.txt,.md">
+            &#8593; Upload .pdf / .docx / .txt
+          </label>
+        </div>
+        <textarea id="resume" placeholder="Paste your resume text here, or upload a file."></textarea>
+        <div class="file-note" id="file-note"></div>
+      </div>
+      <div class="card">
+        <div class="field-head">
+          <label class="field-title" for="jd">Job description</label>
+        </div>
+        <div class="url-row">
+          <input type="url" id="jd-url" placeholder="Paste a job link (optional)" aria-label="Job posting link">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-fetch">
+            <span class="spinner"></span><span class="label">Fetch</span>
+          </button>
+        </div>
+        <p class="mini-note" id="fetch-note" hidden></p>
+        <textarea id="jd" placeholder="Paste the full job description here, or fetch it from a link above."></textarea>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" id="btn-analyze">
+        <span class="spinner"></span><span class="label">Analyze match</span>
+      </button>
+      <button type="button" class="btn btn-ghost" id="btn-tailor">
+        <span class="spinner"></span><span class="label">Tailor with AI</span>
+      </button>
+      <span class="hint">Analyze is instant. Tailoring calls Gemini and can take 10–30 seconds.</span>
+    </div>
+    <div class="error" id="error" role="alert" hidden></div>
+  </form>
+
+  <section id="results" hidden>
+    <div class="card score-card">
+      <div class="rings">
+        <div class="ring-wrap">
+          <div class="ring">
+            <svg viewBox="0 0 120 120" width="140" height="140" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="52" fill="none" stroke-width="10"></circle>
+              <circle id="ring-match" class="ring-fg" cx="60" cy="60" r="52" fill="none" stroke-width="10"></circle>
+            </svg>
+            <div class="num"><span id="num-match">0</span></div>
+          </div>
+          <div class="ring-cap">Job match</div>
+        </div>
+        <div class="ring-wrap">
+          <div class="ring">
+            <svg viewBox="0 0 120 120" width="140" height="140" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="52" fill="none" stroke-width="10"></circle>
+              <circle id="ring-ats" class="ring-fg" cx="60" cy="60" r="52" fill="none" stroke-width="10"></circle>
+            </svg>
+            <div class="num"><span id="num-ats">0</span></div>
+          </div>
+          <div class="ring-cap">ATS score</div>
+        </div>
+      </div>
+      <div class="score-text">
+        <div class="group-title">Your resume vs this job</div>
+        <h2 id="score-label"></h2>
+        <div class="bars">
+          <div>
+            <div class="bar-head"><span>Skill match</span><span id="skill-val"></span></div>
+            <div class="bar"><span id="skill-bar"></span></div>
+          </div>
+          <div>
+            <div class="bar-head"><span>JD keyword coverage</span><span id="kw-val"></span></div>
+            <div class="bar"><span id="kw-bar"></span></div>
+          </div>
+          <div>
+            <div class="bar-head"><span>Text similarity</span><span id="text-val"></span></div>
+            <div class="bar"><span id="text-bar"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Skills</h3>
+        <div class="group">
+          <div class="group-title">Matched (<span id="n-matched">0</span>)</div>
+          <div class="chips" id="matched"></div>
+        </div>
+        <div class="group">
+          <div class="group-title">Missing from your resume (<span id="n-missing">0</span>)</div>
+          <div class="chips" id="missing"></div>
+        </div>
+        <div class="group">
+          <div class="group-title">Extra on your resume</div>
+          <div class="chips" id="extra"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>ATS checks</h3>
+        <ul class="checks" id="checks"></ul>
+        <div class="group" style="margin-top:20px">
+          <div class="group-title">JD keywords you don't use</div>
+          <div class="chips" id="keywords"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="tips-card" hidden>
+      <h3>Suggestions</h3>
+      <ol class="tips" id="tips"></ol>
+    </div>
+
+    <div class="card" id="ai-card" hidden>
+      <div class="ai-head">
+        <h3>ATS-friendly tailored resume</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="copy-ai">Copy</button>
+      </div>
+      <div id="ai-body">
+        <div class="compare" id="compare"></div>
+        <textarea class="tailored" id="ai-text" spellcheck="true" aria-label="Tailored resume"></textarea>
+        <p class="note">You can edit this before downloading. Check every line is true, then re-check the score.</p>
+        <div class="tpl-head">
+          <div class="group-title" style="margin:0">Choose a template</div>
+          <span class="hint">All six are single-column and ATS-safe.</span>
+        </div>
+        <div class="tpl-grid" role="radiogroup" aria-label="Resume template">
+          <button type="button" class="tpl" role="radio" aria-checked="false" data-tpl="classic"><span class="thumb classic"><span class="n"></span><span class="c"></span><span class="h"><i></i></span><span class="l"></span><span class="l s"></span><span class="h"><i></i></span><span class="r"><span class="b"></span><span class="d"></span></span><span class="l"></span><span class="l"></span><span class="l s"></span><span class="r"><span class="b"></span><span class="d"></span></span><span class="l"></span><span class="l s"></span><span class="h"><i></i></span><span class="l"></span><span class="l s"></span></span>Classic<small>Safe for any job</small></button>
+          <button type="button" class="tpl" role="radio" aria-checked="false" data-tpl="jake"><span class="thumb jake"><span class="n"></span><span class="c"></span><span class="h"><i></i></span><span class="l"></span><span class="l s"></span><span class="h"><i></i></span><span class="r"><span class="b"></span><span class="d"></span></span><span class="l"></span><span class="l"></span><span class="l s"></span><span class="r"><span class="b"></span><span class="d"></span></span><span class="l"></span><span class="l s"></span><span class="h"><i></i></span><span class="l"></span><span class="l s"></span></span>Jake's<small>Popular for software roles</small></button>
+          <button type="button" class="tpl" role="radio" aria-checked="false" data-tpl="modern"><span class="thumb modern"><span class="n"></span><span class="c"></span><span class="h"><i></i></span><span class="l"></span><span class="l s"></span><span class="h"><i></i></span><span class="r"><span class="b"></span><span class="d"></span></span><span class="l"></span><span class="l"></span><span class="l s"></span><span class="r"><span class="b"></span><span class="d"></span></span><span class="l"></span><span class="l s"></span><span class="h"><i></i></span><span class="l"></span><span class="l s"></span></span>Modern Blue<small>Clean with a navy accent</small></button>
+          <button type="button" class="tpl" role="radio" aria-checked="false" data-tpl="campus"><span class="thumb campus"><span class="n"></span><span class="c"></span><span class="h"><i></i></span><span class="l"></span><span class="l s"></span><span class="h"><i></i></span><span class="r"><span class="b"></span><span class="d"></span></span><span class="l"></span><span class="l"></span><span class="l s"></span><span class="r"><span class="b"></span><span class="d"></span></span><span class="l"></span><span class="l s"></span><span class="h"><i></i></span><span class="l"></span><span class="l s"></span></span>Campus Fresher<small>Education first</small></button>
+          <button type="button" class="tpl" role="radio" aria-checked="false" data-tpl="executive"><span class="thumb executive"><span class="n"></span><span class="c"></span><span class="h"><i></i></span><span class="l"></span><span class="l s"></span><span class="h"><i></i></span><span class="r"><span class="b"></span><span class="d"></span></span><span class="l"></span><span class="l"></span><span class="l s"></span><span class="r"><span class="b"></span><span class="d"></span></span><span class="l"></span><span class="l s"></span><span class="h"><i></i></span><span class="l"></span><span class="l s"></span></span>Executive<small>Elegant serif, formal roles</small></button>
+          <button type="button" class="tpl" role="radio" aria-checked="false" data-tpl="minimal"><span class="thumb minimal"><span class="n"></span><span class="c"></span><span class="h"><i></i></span><span class="l"></span><span class="l s"></span><span class="h"><i></i></span><span class="r"><span class="b"></span><span class="d"></span></span><span class="l"></span><span class="l"></span><span class="l s"></span><span class="r"><span class="b"></span><span class="d"></span></span><span class="l"></span><span class="l s"></span><span class="h"><i></i></span><span class="l"></span><span class="l s"></span></span>Minimal Teal<small>Airy, modern startups</small></button>
+        </div>
+        <div class="preview-wrap"><div class="ph" id="preview-ph">Preview loads here…</div><iframe id="preview" title="Resume preview" hidden></iframe></div>
+        <div class="dl-row">
+          <button type="button" class="btn btn-primary btn-sm" id="dl-pdf"><span class="spinner"></span><span class="label">Download PDF</span></button>
+          <button type="button" class="btn btn-ghost btn-sm" id="dl-docx"><span class="spinner"></span><span class="label">Download DOCX</span></button>
+          <button type="button" class="btn btn-ghost btn-sm" id="rescore"><span class="spinner"></span><span class="label">Re-check score</span></button>
+        </div>
+        <div class="group" id="gaps-box" style="margin-top:20px" hidden>
+          <div class="group-title">Gaps the AI could not fill honestly</div>
+          <ul class="gaps" id="gaps"></ul>
+        </div>
+      </div>
+      <p class="note" id="ai-note"></p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+
+  /* ----- file upload note ----- */
+  const fileInput = $('#resume_file');
+  const fileNote = $('#file-note');
+  function updateFileNote() {
+    fileNote.replaceChildren();
+    const f = fileInput.files[0];
+    if (!f) return;
+    fileNote.append('Using ' + f.name + ' (pasted text will be ignored).');
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.textContent = 'Remove';
+    rm.addEventListener('click', () => { fileInput.value = ''; updateFileNote(); });
+    fileNote.append(rm);
+  }
+  fileInput.addEventListener('change', updateFileNote);
+
+  /* ----- helpers ----- */
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function chips(id, items, kind) {
+    const box = $(id);
+    box.replaceChildren();
+    if (!items || !items.length) { box.append(el('span', 'empty', 'None')); return; }
+    items.forEach((s) => box.append(el('span', 'chip ' + (kind || ''), s)));
+  }
+  function level(v) { return v >= 75 ? 'good' : v >= 50 ? 'warn' : 'bad'; }
+  function setBar(name, v) {
+    $('#' + name + '-val').textContent = v + '%';
+    $('#' + name + '-bar').style.width = Math.max(0, Math.min(100, v)) + '%';
+  }
+  function showError(msg) { const e = $('#error'); e.textContent = msg; e.hidden = false; }
+  function hideError() { $('#error').hidden = true; }
+
+  const buttons = [$('#btn-analyze'), $('#btn-tailor')];
+  const labels = { 'btn-analyze': ['Analyze match', 'Analyzing…'], 'btn-tailor': ['Tailor with AI', 'Tailoring…'] };
+  async function withBusy(btn, busyText, fn) {
+    const lab = btn.querySelector('.label');
+    const old = lab.textContent;
+    btn.disabled = true; btn.classList.add('busy'); lab.textContent = busyText;
+    try { return await fn(); }
+    finally { btn.disabled = false; btn.classList.remove('busy'); lab.textContent = old; }
+  }
+  async function readJson(r) {
+    try { return await r.json(); }
+    catch (e) { throw new Error('Server error (' + r.status + '). Check the terminal running app.py.'); }
+  }
+  function setBusy(busy, active) {
+    buttons.forEach((b) => {
+      b.disabled = busy;
+      const isActive = busy && b === active;
+      b.classList.toggle('busy', isActive);
+      b.querySelector('.label').textContent = labels[b.id][isActive ? 1 : 0];
+    });
+  }
+
+  /* ----- render ----- */
+  const CIRC = 2 * Math.PI * 52;
+  function setRing(name, value) {
+    const v = Math.max(0, Math.min(100, Number(value) || 0));
+    const ring = $('#ring-' + name);
+    ring.style.strokeDasharray = CIRC;
+    ring.style.strokeDashoffset = CIRC;
+    ring.setAttribute('class', 'ring-fg ' + level(v));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      ring.style.strokeDashoffset = CIRC * (1 - v / 100);
+    }));
+    $('#num-' + name).textContent = Math.round(v);
+  }
+  function verdict(m, ats) {
+    if (m >= 75 && ats >= 75) return 'Strong match and ATS-ready';
+    if (m >= 50 && ats >= 60) return 'Decent match, room to improve';
+    if (ats < 60 && m >= 50) return 'Good fit, but fix the ATS issues below';
+    return 'Weak match, tailor before applying';
+  }
+  function scorePill(label, before, after) {
+    const p = el('span', 'pill');
+    p.append(label + ' ');
+    p.append(el('b', null, Math.round(before)));
+    p.append(' \u2192 ');
+    p.append(el('b', null, Math.round(after)));
+    const d = Math.round(after) - Math.round(before);
+    if (d) p.append(el('span', d > 0 ? 'up' : 'down', (d > 0 ? '+' : '') + d));
+    return p;
+  }
+  let lastAnalysis = null;
+  function renderCompare(before, after) {
+    const box = $('#compare');
+    box.replaceChildren();
+    if (!before || !after) return;
+    box.append(scorePill('ATS score', before.ats_score, after.ats_score));
+    box.append(scorePill('Job match', before.overall_score, after.overall_score));
+  }
+
+  function render(a, t) {
+    $('#results').hidden = false;
+    lastAnalysis = a;
+
+    setRing('match', a.overall_score);
+    setRing('ats', a.ats_score);
+    $('#score-label').textContent = verdict(a.overall_score, a.ats_score);
+    setBar('skill', a.skill_match_pct);
+    setBar('kw', a.keyword_coverage_pct);
+    setBar('text', a.text_similarity_pct);
+
+    $('#n-matched').textContent = a.matched_skills.length;
+    $('#n-missing').textContent = a.missing_skills.length;
+    chips('#matched', a.matched_skills, 'good');
+    chips('#missing', a.missing_skills, 'bad');
+    chips('#extra', a.extra_skills, '');
+    chips('#keywords', a.missing_keywords, '');
+
+    const checks = $('#checks');
+    checks.replaceChildren();
+    a.ats_checks.forEach((c) => {
+      const li = el('li');
+      li.append(el('span', 'mark ' + (c.passed ? 'ok' : 'no'), c.passed ? '✓' : '✕'));
+      li.append(el('span', null, c.check));
+      checks.append(li);
+    });
+
+    const tipsCard = $('#tips-card');
+    const aiCard = $('#ai-card');
+    if (t) {
+      const tips = $('#tips');
+      tips.replaceChildren();
+      (t.suggestions || []).forEach((s) => tips.append(el('li', null, s)));
+      tipsCard.hidden = !(t.suggestions && t.suggestions.length);
+
+      aiCard.hidden = false;
+      const hasText = !!t.tailored_resume;
+      $('#ai-body').hidden = !hasText;
+      $('#copy-ai').hidden = !hasText;
+      $('#ai-text').value = t.tailored_resume || '';
+      if (hasText) refreshPreview();
+      renderCompare(a, t.tailored_analysis);
+      const gaps = $('#gaps');
+      gaps.replaceChildren();
+      (t.gaps || []).forEach((g) => gaps.append(el('li', null, g)));
+      $('#gaps-box').hidden = !(t.gaps && t.gaps.length);
+      $('#ai-note').textContent = t.ai_note || '';
+      $('#ai-note').hidden = !t.ai_note;
+    } else {
+      tipsCard.hidden = true;
+      aiCard.hidden = true;
+    }
+
+    $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ----- requests ----- */
+  async function run(endpoint, btn) {
+    const fd = new FormData();
+    fd.append('resume', $('#resume').value);
+    fd.append('jd', $('#jd').value);
+    const f = fileInput.files[0];
+    if (f) fd.append('resume_file', f);
+
+    hideError();
+    setBusy(true, btn);
+    try {
+      const r = await fetch(endpoint, { method: 'POST', body: fd });
+      let data;
+      try { data = await r.json(); }
+      catch (e) {
+        throw new Error(r.status === 413 ? 'File is too large (max 5 MB).' : 'Server error (' + r.status + '). Check the terminal running app.py.');
+      }
+      if (!r.ok || data.error) throw new Error(data.error || 'Request failed.');
+      if (endpoint === '/api/tailor') render(data.analysis, data);
+      else render(data, null);
+    } catch (e) {
+      showError(e.message === 'Failed to fetch' ? 'Could not reach the server. Is app.py still running?' : e.message);
+    } finally {
+      setBusy(false, btn);
+    }
+  }
+
+  $('#form').addEventListener('submit', (e) => { e.preventDefault(); run('/api/analyze', $('#btn-analyze')); });
+  $('#btn-tailor').addEventListener('click', () => run('/api/tailor', $('#btn-tailor')));
+
+  /* ----- fetch JD from a link ----- */
+  const fetchNote = $('#fetch-note');
+  function note(msg, kind) { fetchNote.textContent = msg; fetchNote.className = 'mini-note ' + (kind || ''); fetchNote.hidden = !msg; }
+  async function fetchJD() {
+    const url = $('#jd-url').value.trim();
+    if (!url) { note('Paste a job link first.', 'bad'); return; }
+    note('');
+    await withBusy($('#btn-fetch'), 'Fetching…', async () => {
+      try {
+        const r = await fetch('/api/fetch-jd', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url })
+        });
+        const data = await readJson(r);
+        if (!r.ok || data.error) throw new Error(data.error || 'Could not fetch that page.');
+        $('#jd').value = data.text;
+        const what = [data.title, data.company].filter(Boolean).join(' at ');
+        note('\u2713 Fetched ' + (what || 'the job description') + '. Check it looks right before analyzing.', 'good');
+      } catch (e) {
+        note(e.message === 'Failed to fetch' ? 'Could not reach the server. Is app.py still running?' : e.message, 'bad');
+      }
+    });
+  }
+  $('#btn-fetch').addEventListener('click', fetchJD);
+  $('#jd-url').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fetchJD(); } });
+
+  /* ----- download tailored resume ----- */
+  async function download(format, btn) {
+    hideError();
+    await withBusy(btn, 'Preparing…', async () => {
+      try {
+        const r = await fetch('/api/export', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: $('#ai-text').value, format, template: tpl })
+        });
+        if (!r.ok) { const d = await readJson(r); throw new Error(d.error || 'Download failed.'); }
+        const cd = r.headers.get('Content-Disposition') || '';
+        const m = cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
+        const name = m ? decodeURIComponent(m[1]) : 'Tailored_Resume.' + format;
+        const blob = await r.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      } catch (e) { showError(e.message); }
+    });
+  }
+  $('#dl-pdf').addEventListener('click', () => download('pdf', $('#dl-pdf')));
+
+  /* ----- templates + live preview ----- */
+  const TPLS = ['classic', 'jake', 'modern', 'campus', 'executive', 'minimal'];
+  let tpl = 'classic';
+  try { const saved = localStorage.getItem('jaa-template'); if (TPLS.includes(saved)) tpl = saved; } catch (e) {}
+  function markTpl() {
+    document.querySelectorAll('.tpl').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.tpl === tpl)));
+  }
+  markTpl();
+  document.querySelectorAll('.tpl').forEach((b) => b.addEventListener('click', () => {
+    tpl = b.dataset.tpl; markTpl();
+    try { localStorage.setItem('jaa-template', tpl); } catch (e) {}
+    refreshPreview();
+  }));
+
+  let previewUrl = null, previewTimer = null, previewSeq = 0;
+  async function refreshPreview() {
+    const text = $('#ai-text').value;
+    if (text.trim().length < 50) return;
+    const seq = ++previewSeq;
+    try {
+      const r = await fetch('/api/export', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, template: tpl, format: 'pdf', preview: true })
+      });
+      if (!r.ok || seq !== previewSeq) return;
+      const url = URL.createObjectURL(await r.blob());
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = url;
+      const frame = $('#preview');
+      frame.src = url + '#toolbar=0&navpanes=0&view=FitH';
+      frame.hidden = false;
+      $('#preview-ph').hidden = true;
+    } catch (e) { /* preview is optional */ }
+  }
+  $('#ai-text').addEventListener('input', () => {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(refreshPreview, 900);
+  });
+  $('#dl-docx').addEventListener('click', () => download('docx', $('#dl-docx')));
+
+  /* ----- re-score the edited tailored resume ----- */
+  $('#rescore').addEventListener('click', () => withBusy($('#rescore'), 'Checking…', async () => {
+    hideError();
+    try {
+      const fd = new FormData();
+      fd.append('resume', $('#ai-text').value);
+      fd.append('jd', $('#jd').value);
+      const r = await fetch('/api/analyze', { method: 'POST', body: fd });
+      const data = await readJson(r);
+      if (!r.ok || data.error) throw new Error(data.error || 'Request failed.');
+      renderCompare(lastAnalysis, data);
+    } catch (e) { showError(e.message); }
+  }));
+
+  $('#copy-ai').addEventListener('click', async () => {
+    const btn = $('#copy-ai');
+    const text = $('#ai-text').value;
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.append(ta); ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+    }
+    btn.textContent = 'Copied';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+  });
+})();
+</script>
+</body>
+</html>
